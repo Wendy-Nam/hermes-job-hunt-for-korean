@@ -1,4 +1,4 @@
-# Hermes Job Hunt for Korean · v2.3.9
+# Hermes Job Hunt for Korean · v2.3.10
 
 Hermes에서 한국 채용 공고를 수집하고, 경력 근거로 적합도를 판단하며, 지원 현황·문서·면접을 관리합니다. 선택적으로 Aside 브라우저에서 저장 이력서 선택과 지원 폼·최종 제출을 실행합니다.
 
@@ -112,6 +112,8 @@ apt-get install -y --no-install-recommends chromium fonts-noto-cjk
 ```
 
 해당 폴더에는 `master_resume.md`, `fit_evidence.md`, `role_contexts.md`, `portfolios.md`가 모두 필요합니다. 누락 시 다른 이력서로 대체하지 않습니다. `--lang en`은 서식을 선택하므로 영문 본문은 영문 자료로 준비합니다. 포트폴리오에는 `성과 근거`로 직접 측정·추정·후기 같은 성격을 함께 표시할 수 있습니다.
+
+지원본의 머리글에서 포트폴리오·블로그 연락처를 빼려면 문서 프로필에 `hide_sections: [포트폴리오, 블로그]`를 지정합니다. `GitHub`는 이 숨김 설정에서 `포트폴리오`의 별칭입니다. 원문 자료와 프로젝트 본문의 링크는 보존하며, 설정하지 않은 연락처는 그대로 출력합니다.
 
 ## Aside 지원 실행
 

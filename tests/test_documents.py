@@ -127,6 +127,48 @@ class DocumentTest(unittest.TestCase):
         self.assertIn('href="https://example.test/a·b"', formatted)
         self.assertEqual(self.renderer.format_document(document, {}), document)
 
+    def test_profile_hides_optional_contact_links_without_changing_sources(self):
+        email = 'applicant@example.test'
+        linkedin = 'https://linkedin.com/in/example-applicant'
+        portfolio = 'https://github.com/example-applicant'
+        blog = 'https://blog.example.test'
+        master = ('- **이름**: Example Applicant\n- **이메일**: ' + email
+                  + '\n- **LinkedIn**: ' + linkedin + '\n- **포트폴리오**: '
+                  + portfolio + '\n- **블로그**: ' + blog + '\n')
+        projects = ('### 1. Example project\n- **개요**: Original project\n'
+                    '- **GitHub**: ' + portfolio + '\n')
+        sources = {'master_resume': master, 'fit_evidence': '',
+                   'role_contexts': '', 'portfolios': projects}
+        original = sources.copy()
+        for lang in ['ko', 'en']:
+            baseline = self.renderer.build_tailored_html('Example', 'Role', '', sources, lang=lang)
+            self.assertIn(portfolio, baseline[0])
+            self.assertIn(blog, baseline[0])
+            for alias in ['포트폴리오', 'GitHub']:
+                with self.subTest(language=lang, alias=alias):
+                    profile = {'hide_sections': [alias, '블로그']}
+                    context = self.renderer.build_context('Example', 'Role', '', sources, lang=lang, profile=profile)
+                    self.assertEqual(context['github_or_portfolio'], '')
+                    self.assertEqual(context['blog'], '')
+                    self.assertEqual(context['email'], email)
+                    self.assertEqual(context['linkedin'], linkedin)
+                    documents = self.renderer.build_tailored_html('Example', 'Role', '', sources, lang=lang, profile=profile)
+                    for document, default in zip(documents, baseline):
+                        header = document.split('<header', 1)[1].split('</header>', 1)[0]
+                        default_header = default.split('<header', 1)[1].split('</header>', 1)[0]
+                        self.assertNotIn(portfolio, header)
+                        self.assertNotIn(blog, header)
+                        for retained in [email, linkedin]:
+                            if retained in default_header:
+                                self.assertIn(retained, header)
+                        self.renderer._assert_balanced(document, lang)
+                    self.assertIn(email, documents[0])
+                    self.assertIn(linkedin, documents[0])
+                    detail = self.renderer.build_portfolio_html('Example', 'Role', '', sources, lang=lang, profile=profile)
+                    self.assertIn(portfolio, detail.split('</header>', 1)[1])
+            self.assertEqual(self.renderer.build_tailored_html('Example', 'Role', '', sources, lang=lang), baseline)
+        self.assertEqual(sources, original)
+
     def test_unrelated_sections_do_not_modify_previous_experience(self):
         for heading in ['## 4. 프로젝트', '### 별도 프로젝트', '### 교육 과정 (수료)']:
             with self.subTest(heading=heading):
