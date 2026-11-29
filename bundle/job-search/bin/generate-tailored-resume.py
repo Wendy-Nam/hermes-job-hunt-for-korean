@@ -535,6 +535,7 @@ ADDITIONAL_SECTIONS = {
 OPTIONAL_FIELDS = {
     "영문 이름": "applicant_name_en", "한 줄 소개": "headline", "생년월일": "birth",
     "거주지": "address", "LinkedIn": "linkedin", "블로그": "blog", "사진": "photo",
+    "포트폴리오": "github_or_portfolio", "GitHub": "github_or_portfolio",
     "희망 연봉": "salary", "입사 가능일": "available", "희망 근무지": "work_location",
     "총 경력": "total_career", "확인 문구": "show_attest",
 }
