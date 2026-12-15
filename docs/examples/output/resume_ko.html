@@ -5,31 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>김하늘 이력서 · 에이크미코리아 Sales Operations Manager</title>
   <style>
+    /* 국문 표준 이력서형
+       - 본문 폭 174mm(A4, 좌우 여백 18mm)
+       - 세로선 격자(왼쪽 기준) 28mm | 55mm | 84mm. 머리글·인적사항·모든 표가 이 선을 공유한다
+         4열 표 28 | 27 | 29 | 나머지, 3열 표 28 | 56 | 나머지, 2열 표 28 | 나머지
+         인적사항 사진 28 | 항목 19 | 값 | 항목 19(84mm에서 시작) | 값
+       - 글자 크기(pt): 제목 24 / 섹션 13 / 한 줄 소개 11 / 본문·강조 9(강조는 굵기로만) / 보조 8 */
     :root {
-      --ink: #1a1d21;
-      --ink-2: #3f4650;
-      --muted: #6b7280;
-      --rule: #dfe2e6;
-      --fill: #f5f6f8;
-      --col-date: 22%;
-      --col-subject: 30%;
-      --col-detail: 48%;
-      --cell-y: 1.2mm;
-      --cell-x: 3mm;
+      --ink: #222; --sub: #555; --muted: #6b6b6b; --line: #bfbfbf; --fill: #f2f2f2;
+      --navy: #3f4555; --close: 1.6pt solid var(--navy);
+      --fs-title: 24pt; --fs-h2: 13pt; --fs-lead-line: 11pt; --fs-body: 9pt; --fs-meta: 8pt;
+      --c1: 28mm; --c2: 27mm; --c3: 29mm; --c23: 56mm; --lab: 19mm; --g3: 84mm;
     }
     * { box-sizing: border-box; }
-    strong.metric { font-weight: 600; }
+    strong.metric { font-weight: 700; }
     @page { size: A4; margin: 16mm 18mm; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body {
-      margin: 0;
-      color: var(--ink);
+      margin: 0; color: var(--ink);
       font-family: "Pretendard", "Pretendard Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      font-size: 9.5pt;
-      line-height: 1.55;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-      font-variant-numeric: tabular-nums;
+      font-size: var(--fs-body); line-height: 1.45; letter-spacing: -0.02em;
+      word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
     }
     @media screen {
       html { background: #eceef1; }
@@ -37,398 +33,331 @@
     }
     @media screen and (max-width: 640px) {
       body { margin: 0; padding: 20px 16px; }
+      :root { --c1: 22%; --c2: 22%; --c3: 20%; --c23: 42%; --g3: 50%; }
     }
+    a { color: inherit; text-decoration: none; }
 
-    /* 머리글 */
-    .doc-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2mm 8mm; padding-bottom: 0; }
-    .doc-header > * { min-width: 0; max-width: 100%; }
-    .doc-type { margin: 0 0 1mm; color: var(--muted); font-size: 8.5pt; font-weight: 600; letter-spacing: .2em; }
-    h1 { margin: 0; font-size: 21pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-    h1 .name-en { margin-left: 2.5mm; color: var(--muted); font-size: 10pt; font-weight: 500; letter-spacing: 0; }
-    .headline { margin: 1.2mm 0 0; color: var(--ink-2); font-size: 9.8pt; }
-    .target { margin: 0; color: var(--ink-2); font-size: 8.8pt; text-align: right; line-height: 1.5; }
-    .target b { font-weight: 600; color: var(--ink); }
+    /* 머리글: 제목 | 지원형태·지원분야 (84mm 선에서 나뉨) */
+    .std-head { display: grid; grid-template-columns: var(--g3) 1fr; border-top: var(--close); border-bottom: var(--close); }
+    .std-title { margin: 0; padding-left: 2mm; display: flex; align-items: center; color: var(--navy); font-size: var(--fs-title); font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
+    table.apply { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.apply th, table.apply td { padding: 2.2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: var(--fs-body); text-align: left; }
+    table.apply tr:last-child > * { border-bottom: 0; }
+    table.apply th { width: var(--lab); padding: 2.2mm 1mm; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: none; color: var(--ink); font-weight: 700; text-align: center; }
+    .ck { display: inline-block; width: 3.4mm; height: 3.4mm; margin-right: 1.2mm; border: 1px solid var(--navy); vertical-align: -0.6mm; text-align: center; font-size: 7.5pt; line-height: 3.2mm; font-weight: 700; }
+    .ck-label + .ck { margin-left: 4mm; }
+    .target { margin: 1.2mm 0 0; color: var(--muted); font-size: var(--fs-meta); text-align: right; }
 
-    /* 인적사항: 채워진 항목만 2쌍씩 흐르는 격자 */
-    .profile-wrap { display: flex; gap: 4mm; margin-top: 4mm; }
-    .photo { flex-shrink: 0; width: 26mm; height: 34.5mm; object-fit: cover; border: 1px solid var(--rule); }
-    dl.profile { flex: 1; display: grid; grid-template-columns: 22mm minmax(0, 1fr) 22mm minmax(0, 1fr); margin: 0; border-top: 1px solid var(--ink); align-content: start; }
-    dl.profile dt, dl.profile dd { margin: 0; padding: var(--cell-y) var(--cell-x); border-bottom: 1px solid var(--rule); font-size: 9pt; }
-    dl.profile dt { background: var(--fill); color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+    /* 인적사항: 사진 + 2쌍씩 흐르는 격자. 짧은 값은 왼쪽, 긴 값은 오른쪽(생성기가 정렬) */
+    .profile-box { display: flex; margin-top: 5mm; border: 1px solid var(--line); overflow: hidden; }
+    .photo-cell { flex-shrink: 0; width: var(--c1); border-right: 1px solid var(--line); display: flex; }
+    .photo { width: 100%; height: 100%; min-height: 31mm; object-fit: cover; object-position: center 20%; }
+    dl.profile { flex: 1; display: grid; grid-template-columns: var(--lab) calc(var(--g3) - var(--c1) - var(--lab)) var(--lab) minmax(0, 1fr); grid-auto-rows: minmax(10mm, auto); margin: 0 0 -1px -1px; }
+    body.no-photo dl.profile { grid-template-columns: var(--lab) calc(var(--g3) - var(--lab)) var(--lab) minmax(0, 1fr); }
+    dl.profile dt, dl.profile dd { margin: 0; padding: 1.5mm 3mm; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; font-size: var(--fs-body); min-width: 0; }
+    dl.profile dt { justify-content: center; padding: 1.5mm 1mm; background: var(--fill); font-weight: 700; white-space: nowrap; }
+    dl.profile dd.wide { grid-column: span 3; }
 
-    /* 표: 보유 기술 (행 제목형) */
-    table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-    table th, table td { padding: var(--cell-y) var(--cell-x); border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; font-size: 9pt; }
-    table th { background: var(--fill); color: var(--ink-2); font-weight: 600; }
-    thead { display: table-header-group; }
-    thead tr { break-after: avoid; }
-    thead th { border-top: 1px solid var(--ink); }
-    tr { break-inside: avoid; }
-    table.grid-table th { width: var(--col-date); }
-    table.grid-table tr:first-child > * { border-top: 1px solid var(--ink); }
-
-    /* 표: 학력·자격·교육 등 (열 제목형) */
-    table.list-table th, table.list-table td { padding: var(--cell-y) var(--cell-x); }
-    table.list-table thead th { border-bottom-color: var(--ink-2); font-size: 8.6pt; }
-    table.list-table .col-date { width: var(--col-date); }
-    /* 날짜, 항목, 설명의 열 경계를 모든 3열 표에서 공유. */
-    table.three-column col:nth-child(1) { width: var(--col-date); }
-    table.three-column col:nth-child(2) { width: var(--col-subject); }
-    table.three-column col:nth-child(3) { width: var(--col-detail); }
-    table.list-table .col-sm { width: 28%; }
-    table.list-table td.muted { color: var(--ink-2); }
+    .headline { margin: 4.5mm 0 0; padding: 2.4mm 4mm; border: 1px solid var(--line); text-align: center; font-size: var(--fs-lead-line); font-weight: 700; line-height: 1.35; text-wrap: balance; }
 
     /* 섹션 */
-    section { margin-top: 5mm; }
-    h2.sec-header { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 1px solid var(--ink); font-size: 11pt; font-weight: 700; letter-spacing: -.01em; }
-    h2.sec-header .sec-note { color: var(--ink-2); font-size: 9pt; font-weight: 500; }
-    section.compact { margin-top: 4mm; }
-    h2.sec-header { break-after: avoid; }
-    /* 표의 상단선은 제목이 아니라 표에 붙여 페이지·섹션마다 동일하게 표시. */
-    section.table-section > h2.sec-header { margin-bottom: 2mm; padding-bottom: 0; border-bottom: 0; }
+    section { margin-top: 4.6mm; }
+    section.keep { break-inside: avoid; }
+    h2.sec { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 2.4mm; font-size: var(--fs-h2); font-weight: 700; line-height: 1.2; break-after: avoid; }
+    .sec-note { color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
+    .box { padding: 2.6mm 5mm; border: 1px solid var(--line); }
+    .box ul { padding-left: 5mm; }
+    .box li { line-height: 1.55; }
 
-    /* 경력·프로젝트 항목 */
-    .exp-card { margin-bottom: 4mm; break-inside: avoid; }
-    .exp-card:last-child { margin-bottom: 0; }
-    .exp-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1mm 6mm; }
-    .exp-title h3 { min-width: 0; max-width: 100%; margin: 0; font-size: 10.2pt; font-weight: 700; }
-    .exp-title .company-desc { margin-left: 2mm; color: var(--muted); font-size: 8.6pt; font-weight: 400; }
-    .exp-period { flex-shrink: 0; color: var(--ink-2); font-size: 9pt; white-space: nowrap; }
-    .exp-period .duration { margin-left: 1.5mm; color: var(--muted); }
-    .exp-dept { margin: .5mm 0 1.5mm; color: var(--ink-2); font-size: 9pt; }
-    .exp-tools { margin: 1.2mm 0 0; color: var(--muted); font-size: 8.6pt; }
-    .exp-tools + .exp-tools { margin-top: .3mm; }
+    /* 표: 공통 격자·글자 */
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 1.8mm 2.6mm; border: 1px solid var(--line); text-align: left; vertical-align: top; font-size: var(--fs-body); line-height: 1.4; }
+    thead { display: table-header-group; }
+    thead th { padding: 2mm; background: var(--navy); color: #fff; font-weight: 600; text-align: center; border-color: var(--navy); border-top: var(--close); }
+    tbody tr:last-child > * { border-bottom: var(--close); }
+    tr { break-inside: avoid; }
+    col.c1 { width: var(--c1); } col.c2 { width: var(--c2); } col.c3 { width: var(--c3); }
+    table.cols3 col.c2 { width: var(--c23); }
+    td.c { text-align: center; }
+    td.date { padding-left: 1mm; padding-right: 1mm; color: var(--muted); font-size: var(--fs-meta); text-align: center; }
+    .name { display: block; font-weight: 700; }
+    .small, .dur { display: block; margin-top: .4mm; color: var(--muted); font-size: var(--fs-meta); }
+    td.meta, p.exp-dept { color: var(--sub); font-size: var(--fs-meta); }
+    p.exp-dept { margin: 0; }
+    .lead { display: block; margin-bottom: .6mm; font-weight: 700; }
+    .note { display: block; margin-top: .8mm; color: var(--muted); font-size: var(--fs-meta); }
     ul { margin: 0; padding-left: 4.2mm; }
-    li { margin-bottom: .5mm; padding-left: .5mm; }
-    li::marker { color: var(--muted); }
-    .label { font-weight: 600; }
+    li { margin: 0; }
+    td.c, .name { text-wrap: balance; }
+    td, li { text-wrap: pretty; }
+
+    table.skills th { width: var(--c1); padding: 1.4mm 2mm; background: var(--navy); color: #fff; font-weight: 600; text-align: center; border-color: var(--navy); }
+    table.skills tr:first-child > * { border-top: var(--close); }
 
     /* 확인 문구 */
-    .attest { margin-top: 9mm; text-align: center; color: var(--ink-2); font-size: 9pt; line-height: 1.9; break-inside: avoid; }
+    .attest { margin-top: 9mm; text-align: center; color: var(--sub); font-size: var(--fs-body); line-height: 1.9; break-inside: avoid; }
     .attest .sign { color: var(--ink); font-weight: 600; letter-spacing: .05em; }
   </style>
 </head>
-<body>
+<body class="no-photo">
 
-  <header class="doc-header">
-    <div>
-      <p class="doc-type">이력서</p>
-      <h1>김하늘<span class="name-en">Haneul Kim</span></h1>
-      <p class="headline">6년차 B2B SaaS 세일즈옵스 매니저 · 영업 데이터 자동화</p>
-    </div>
-    <p class="target">지원 회사 <b>에이크미코리아</b><br>지원 직무 <b>Sales Operations Manager</b></p>
+  <header class="std-head">
+    <h1 class="std-title">이력서</h1>
+    <table class="apply"><tbody>
+      <tr><th>지원형태</th><td><span class="ck"></span><span class="ck-label">신입</span><span class="ck">✓</span><span class="ck-label">경력</span></td></tr>
+      <tr><th>지원분야</th><td>Sales Operations Manager</td></tr>
+    </tbody></table>
   </header>
+  <p class="target">지원 회사 · 에이크미코리아</p>
 
-  <div class="profile-wrap">
-
+  <div class="profile-box">
+    
     <dl class="profile">
-      <dt>성명</dt><dd>김하늘 (Haneul Kim)</dd><dt>생년월일</dt><dd>1993.05.12</dd><dt>연락처</dt><dd>010-1234-5678</dd><dt>이메일</dt><dd>haneul.kim@example.com</dd><dt>거주지</dt><dd>서울 성동구</dd><dt>포트폴리오</dt><dd>github.com/haneul-kim</dd><dt>LinkedIn</dt><dd>linkedin.com/in/haneul-kim</dd><dt>입사 가능일</dt><dd>합격 후 1개월</dd>
+      <dt>성명</dt><dd>김하늘 (Haneul Kim)</dd><dt>이메일</dt><dd>haneul.kim@example.com</dd><dt>생년월일</dt><dd>1993.05.12</dd><dt>포트폴리오</dt><dd>github.com/haneul-kim</dd><dt>연락처</dt><dd>010-1234-5678</dd><dt>LinkedIn</dt><dd>linkedin.com/in/haneul-kim</dd><dt>거주지</dt><dd>서울 성동구</dd><dt>입사 가능일</dt><dd>합격 후 1개월</dd>
     </dl>
   </div>
 
+  <p class="headline">6년차 B2B SaaS 세일즈옵스 매니저 · 영업 데이터 자동화</p>
 
-  <section>
-    <h2 class="sec-header">핵심 역량</h2>
-    <ul>
-
-      <li>Salesforce 파이프라인 재설계로 매출 예측 오차율 ±22% → ±8% 개선</li>
-
-      <li>영업 리포팅 자동화로 팀 전체 주 10시간 이상 절감</li>
-
-      <li>리드 스코어링 도입으로 영업 전환율 18% → 27% 향상</li>
-
-      <li>두 분기 만에 예측 오차를 ±8%로 줄이고 월간 경영 보고 양식을 표준화했습니다</li>
-
-    </ul>
-  </section>
-
-
-
-  <section>
-    <h2 class="sec-header">경력 사항<span class="sec-note">총 8년 5개월</span></h2>
-
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>주식회사 베타소프트<span class="company-desc">B2B SaaS · 임직원 120명</span></h3>
-        <span class="exp-period">2021.03 ~ 현재<span class="duration">(5년 9개월)</span></span>
-      </div>
-      <p class="exp-dept">Sales Operations 매니저 · 영업기획팀 · CRM·파이프라인 운영 · 정규직</p>
+  
+  <section class="keep">
+    <h2 class="sec">핵심 역량</h2>
+    <div class="box">
       <ul>
-
-        <li>Salesforce 파이프라인 대시보드를 재설계해 주간 보고 작성 시간 10시간 → 2시간으로 단축</li>
-
-        <li>분기 매출 예측 오차율 ±22%에서 ±8%로 감소, 경영진 보고 체계 표준화</li>
-
-        <li>리드 스코어링 모델 도입으로 영업 전환율 18% → 27% 개선</li>
-
+        <li>Salesforce 파이프라인 재설계로 매출 예측 오차율 ±22% → ±8% 개선</li><li>영업 리포팅 자동화로 팀 전체 주 10시간 이상 절감</li><li>리드 스코어링 도입으로 영업 전환율 18% → 27% 향상</li><li>두 분기 만에 예측 오차를 ±8%로 줄이고 월간 경영 보고 양식을 표준화했습니다</li>
       </ul>
-      <p class="exp-tools">사용 기술 · Salesforce, SQL, Python, Looker Studio</p>
-
     </div>
-
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>감마커머스<span class="company-desc">이커머스 · 임직원 300명</span></h3>
-        <span class="exp-period">2018.07 ~ 2021.02<span class="duration">(2년 8개월)</span></span>
-      </div>
-      <p class="exp-dept">영업지원 선임 · B2B 영업본부 · 견적·계약 운영 · 정규직</p>
-      <ul>
-
-        <li>Python·Google Apps Script로 정산 자동화, 월 40시간 수작업 제거</li>
-
-        <li>견적·계약 프로세스 표준화로 계약 리드타임 14일 → 6일 단축</li>
-
-      </ul>
-      <p class="exp-tools">사용 기술 · Excel, Google Apps Script, Python</p>
-      <p class="exp-tools">퇴사 사유 · SaaS 도메인으로 커리어 전환</p>
-    </div>
-
   </section>
+  
 
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">학력</h2>
-    <table class="list-table">
-      <thead><tr><th class="col-date">기간</th><th>학교</th><th>전공 · 학위</th><th class="col-sm">구분</th></tr></thead>
+  
+  <section class="keep">
+    <h2 class="sec">학력사항</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead><tr><th>재학기간</th><th>학교명</th><th>전공 · 학위</th><th>비고</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2012.03 ~ 2018.02</td><td>한국대학교</td><td>경영학 학사</td><td class="muted">졸업 (3.8/4.5)</td></tr>
-
+      
+      <tr><td class="date">2012.03 ~ 2018.02</td><td class="c"><span class="name">한국대학교</span></td><td class="c">경영학 학사</td><td>졸업 (3.8/4.5)</td></tr>
+      
       </tbody>
     </table>
   </section>
+  
 
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">자격증</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
-      <thead><tr><th>취득일</th><th>자격명</th><th>발급기관</th></tr></thead>
-      <tbody>
-
-      <tr><td class="muted">2022.11</td><td>SQL 개발자(SQLD)</td><td class="muted">한국데이터산업진흥원</td></tr>
-
-      <tr><td class="muted">2020.05</td><td>Salesforce Certified Administrator</td><td class="muted">Salesforce</td></tr>
-
-      </tbody>
-    </table>
-  </section>
-
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">어학</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
-      <thead><tr><th>취득일</th><th>시험 · 언어</th><th>점수 · 등급</th></tr></thead>
-      <tbody>
-
-      <tr><td class="muted">2023.04</td><td>OPIc 영어</td><td>AL</td></tr>
-
-      </tbody>
-    </table>
-  </section>
-
-
-
+  
   <section>
-    <h2 class="sec-header">주요 프로젝트</h2>
-
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>영업 리포팅 자동화 파이프라인</h3>
-        <span class="exp-period">2022.04 ~ 2022.09</span>
-      </div>
-      <p class="exp-dept">기획·파이프라인 개발 리드 · Python, Salesforce API, BigQuery, Looker Studio</p>
-      <ul>
-        <li>CRM 데이터를 매일 수집·정제해 경영진 대시보드로 자동 배포하는 파이프라인</li>
-
-        <li>주간 보고를 매번 수작업으로 만들어 영업기획팀이 주 10시간을 쓰고, 수치가 보고서마다 달랐습니다.</li>
-        <li>Salesforce API로 원천 데이터를 매일 적재하고 지표 정의를 한곳에 모은 뒤, Looker Studio 대시보드와 Slack 요약을 자동 발송했습니다.</li>
-        <li>보고 리소스 80% 절감, 데이터 정합성 이슈 월 12건 → 1건</li>
-      </ul>
-    </div>
-
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>리드 스코어링 모델</h3>
-        <span class="exp-period">2023.02 ~ 2023.05</span>
-      </div>
-      <p class="exp-dept">모델 설계·영업팀 온보딩 · SQL, Salesforce, Python</p>
-      <ul>
-        <li>인바운드 리드를 전환 가능성 순으로 정렬하는 점수 모델</li>
-
-        <li>영업과 마케팅이 좋은 리드의 기준을 두고 합의하지 못했습니다.</li>
-        <li>과거 6개월 리드를 함께 검토해 기준을 합의하고, 행동·기업 속성 가중치 모델을 CRM에 적용했습니다.</li>
-        <li>영업 전환율 18% → 27%</li>
-      </ul>
-    </div>
-
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>LLM 기반 영업 메일 초안 도구</h3>
-        <span class="exp-period">2024.01 ~ 2024.03</span>
-      </div>
-      <p class="exp-dept">기획·개발·운영 · Python, LLM API, Slack Bolt</p>
-      <ul>
-        <li>고객 이력과 제품 정보를 바탕으로 후속 메일 초안을 만들어 주는 Slack 도구</li>
-
-        <li>영업사원이 미팅 후 후속 메일 작성에 1인당 주 3시간 이상을 쓰고 있었습니다.</li>
-        <li>CRM 활동 기록과 제품 문서를 검색해 LLM 프롬프트에 넣고, Slack 명령 한 번으로 초안을 받도록 했습니다.</li>
-        <li>영업사원 1인당 주 3시간 절감, 팀 12명 전원 사용</li>
-      </ul>
-    </div>
-
+    <h2 class="sec">경력사항<span class="sec-note">총 8년 6개월</span></h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead><tr><th>근무기간</th><th>회사명</th><th>직급 · 부서</th><th>담당업무</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td class="date">2021.03 ~ 현재<span class="dur">(5년 10개월)</span></td>
+        <td class="c"><span class="name">주식회사 베타소프트</span><span class="small">B2B SaaS · 임직원 120명</span></td>
+        <td class="c"><p class="exp-dept">Sales Operations 매니저 · 영업기획팀 · CRM·파이프라인 운영 · 정규직</p></td>
+        <td>
+          <ul>
+            <li>Salesforce 파이프라인 대시보드를 재설계해 주간 보고 작성 시간 10시간 → 2시간으로 단축</li><li>분기 매출 예측 오차율 ±22%에서 ±8%로 감소, 경영진 보고 체계 표준화</li><li>리드 스코어링 모델 도입으로 영업 전환율 18% → 27% 개선</li>
+          </ul>
+          <span class="note">사용 기술 · Salesforce, SQL, Python, Looker Studio</span>
+          
+        </td>
+      </tr>
+      
+      <tr>
+        <td class="date">2018.07 ~ 2021.02<span class="dur">(2년 8개월)</span></td>
+        <td class="c"><span class="name">감마커머스</span><span class="small">이커머스 · 임직원 300명</span></td>
+        <td class="c"><p class="exp-dept">영업지원 선임 · B2B 영업본부 · 견적·계약 운영 · 정규직</p></td>
+        <td>
+          <ul>
+            <li>Python·Google Apps Script로 정산 자동화, 월 40시간 수작업 제거</li><li>견적·계약 프로세스 표준화로 계약 리드타임 14일 → 6일 단축</li>
+          </ul>
+          <span class="note">사용 기술 · Excel, Google Apps Script, Python</span>
+          <span class="note">퇴사 사유 · SaaS 도메인으로 커리어 전환</span>
+        </td>
+      </tr>
+      
+      </tbody>
+    </table>
   </section>
+  
 
+  
+  <section class="keep">
+    <h2 class="sec">자격사항 및 어학능력</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead><tr><th>취득일</th><th>자격증 · 어학</th><th>점수 · 등급</th><th>발행기관</th></tr></thead>
+      <tbody>
+      <tr><td class="date">2022.11</td><td class="c"><span class="name">SQL 개발자(SQLD)</span></td><td class="c">-</td><td>한국데이터산업진흥원</td></tr><tr><td class="date">2020.05</td><td class="c"><span class="name">Salesforce Certified Administrator</span></td><td class="c">-</td><td>Salesforce</td></tr>
+      <tr><td class="date">2023.04</td><td class="c"><span class="name">OPIc 영어</span></td><td class="c">AL</td><td>-</td></tr>
+      </tbody>
+    </table>
+  </section>
+  
 
+  
+  <section>
+    <h2 class="sec">주요 프로젝트</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
+      <thead><tr><th>진행기간</th><th>프로젝트명 / 역할</th><th>내용</th></tr></thead>
+      <tbody>
+      
+      <tr>
+        <td class="date">2022.04 ~ 2022.09</td>
+        <td class="c"><span class="name">영업 리포팅 자동화 파이프라인</span><p class="exp-dept">기획·파이프라인 개발 리드</p></td>
+        <td>
+          <span class="lead">CRM 데이터를 매일 수집·정제해 경영진 대시보드로 자동 배포하는 파이프라인</span>
+          <ul>
+            
+            <li>주간 보고를 매번 수작업으로 만들어 영업기획팀이 주 10시간을 쓰고, 수치가 보고서마다 달랐습니다.</li>
+            <li>Salesforce API로 원천 데이터를 매일 적재하고 지표 정의를 한곳에 모은 뒤, Looker Studio 대시보드와 Slack 요약을 자동 발송했습니다.</li>
+            <li>보고 리소스 80% 절감, 데이터 정합성 이슈 월 12건 → 1건</li>
+          </ul>
+          <span class="note">Python, Salesforce API, BigQuery, Looker Studio</span>
+        </td>
+      </tr>
+      
+      <tr>
+        <td class="date">2023.02 ~ 2023.05</td>
+        <td class="c"><span class="name">리드 스코어링 모델</span><p class="exp-dept">모델 설계·영업팀 온보딩</p></td>
+        <td>
+          <span class="lead">인바운드 리드를 전환 가능성 순으로 정렬하는 점수 모델</span>
+          <ul>
+            
+            <li>영업과 마케팅이 좋은 리드의 기준을 두고 합의하지 못했습니다.</li>
+            <li>과거 6개월 리드를 함께 검토해 기준을 합의하고, 행동·기업 속성 가중치 모델을 CRM에 적용했습니다.</li>
+            <li>영업 전환율 18% → 27%</li>
+          </ul>
+          <span class="note">SQL, Salesforce, Python</span>
+        </td>
+      </tr>
+      
+      <tr>
+        <td class="date">2024.01 ~ 2024.03</td>
+        <td class="c"><span class="name">LLM 기반 영업 메일 초안 도구</span><p class="exp-dept">기획·개발·운영</p></td>
+        <td>
+          <span class="lead">고객 이력과 제품 정보를 바탕으로 후속 메일 초안을 만들어 주는 Slack 도구</span>
+          <ul>
+            
+            <li>영업사원이 미팅 후 후속 메일 작성에 1인당 주 3시간 이상을 쓰고 있었습니다.</li>
+            <li>CRM 활동 기록과 제품 문서를 검색해 LLM 프롬프트에 넣고, Slack 명령 한 번으로 초안을 받도록 했습니다.</li>
+            <li>영업사원 1인당 주 3시간 절감, 팀 12명 전원 사용</li>
+          </ul>
+          <span class="note">Python, LLM API, Slack Bolt</span>
+        </td>
+      </tr>
+      
+      </tbody>
+    </table>
+  </section>
+  
 
+  
 
-
-
-
-
-
-
-
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">교육 이수</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  
+  <section class="keep">
+    <h2 class="sec">교육 이수</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>기간</th><th>과정명</th><th>기관</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2023.01 ~ 2023.03</td><td>데이터 분석 실무 과정</td><td class="muted">패스트캠퍼스</td></tr>
-
+      <tr><td class="date">2023.01 ~ 2023.03</td><td class="c"><span class="name">데이터 분석 실무 과정</span></td><td>패스트캠퍼스</td></tr>
       </tbody>
     </table>
   </section>
+  
 
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">수상</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  
+  <section class="keep">
+    <h2 class="sec">수상</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>수상일</th><th>수상명</th><th>수여기관</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2022.12</td><td>올해의 운영 혁신상</td><td class="muted">베타소프트</td></tr>
-
+      <tr><td class="date">2022.12</td><td class="c"><span class="name">올해의 운영 혁신상</span></td><td>베타소프트</td></tr>
       </tbody>
     </table>
   </section>
+  
 
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">대외활동</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  
+  <section class="keep">
+    <h2 class="sec">대외활동</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>기간</th><th>활동명</th><th>역할 · 내용</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2019.03 ~ 2020.12</td><td>RevOps 코리아 커뮤니티</td><td class="muted">운영진, 월간 밋업 기획</td></tr>
-
+      <tr><td class="date">2019.03 ~ 2020.12</td><td class="c"><span class="name">RevOps 코리아 커뮤니티</span></td><td>운영진, 월간 밋업 기획</td></tr>
       </tbody>
     </table>
   </section>
+  
 
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">해외 경험</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  
+  <section class="keep">
+    <h2 class="sec">해외 경험</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>기간</th><th>국가 · 도시</th><th>목적 · 내용</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2016.08 ~ 2017.01</td><td>네덜란드 암스테르담</td><td class="muted">교환학생</td></tr>
-
+      <tr><td class="date">2016.08 ~ 2017.01</td><td class="c"><span class="name">네덜란드 암스테르담</span></td><td>교환학생</td></tr>
       </tbody>
     </table>
   </section>
+  
 
+  
 
-
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">발표 · 강연</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  
+  <section class="keep">
+    <h2 class="sec">발표 · 강연</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>일자</th><th>주제</th><th>행사 · 기관</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2024.06</td><td>영업 데이터 자동화 사례</td><td class="muted">SaaS Ops Day 2024</td></tr>
-
+      <tr><td class="date">2024.06</td><td class="c"><span class="name">영업 데이터 자동화 사례</span></td><td>SaaS Ops Day 2024</td></tr>
       </tbody>
     </table>
   </section>
+  
 
-
-
-  <section class="compact table-section">
-    <h2 class="sec-header">병역</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
-      <thead><tr><th>복무 기간</th><th>군별 · 계급</th><th>구분</th></tr></thead>
+  
+  <section class="keep">
+    <h2 class="sec">병역사항</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
+      <thead><tr><th>복무기간</th><th>구분</th><th>군별 · 계급</th></tr></thead>
       <tbody>
-
-      <tr><td class="muted">2013.03 ~ 2014.12</td><td>육군 병장</td><td>군필</td></tr>
-
+      <tr><td class="date">2013.03 ~ 2014.12</td><td class="c"><span class="name">군필</span></td><td>육군 병장</td></tr>
       </tbody>
     </table>
   </section>
+  
 
+  
 
-
-
-
-  <section class="table-section">
-    <h2 class="sec-header">보유 기술</h2>
-    <table class="grid-table">
-
-      <tr>
-        <th scope="row">언어</th>
-        <td>Python(상), SQL(상), TypeScript(중)</td>
-      </tr>
-
-      <tr>
-        <th scope="row">데이터 · 자동화</th>
-        <td>Airflow, dbt, Zapier, LLM API</td>
-      </tr>
-
-      <tr>
-        <th scope="row">CRM · 영업 도구</th>
-        <td>Salesforce Admin, HubSpot, Outreach</td>
-      </tr>
-
-      <tr>
-        <th scope="row">협업</th>
-        <td>Jira, Notion, Slack</td>
-      </tr>
-
-      <tr>
-        <th scope="row">외국어</th>
-        <td>영어(비즈니스), 일본어(일상 회화)</td>
-      </tr>
-
+  
+  <section class="keep">
+    <h2 class="sec">보유 기술</h2>
+    <table class="skills">
+      <tbody>
+      <tr><th scope="row">언어</th><td>Python(상), SQL(상), TypeScript(중)</td></tr><tr><th scope="row">데이터 · 자동화</th><td>Airflow, dbt, Zapier, LLM API</td></tr><tr><th scope="row">CRM · 영업 도구</th><td>Salesforce Admin, HubSpot, Outreach</td></tr><tr><th scope="row">협업</th><td>Jira, Notion, Slack</td></tr><tr><th scope="row">외국어</th><td>영어(비즈니스), 일본어(일상 회화)</td></tr>
+      </tbody>
     </table>
   </section>
+  
 
-
-
+  
   <p class="attest">
     위 기재 사항은 사실과 다름없음을 확인합니다.<br>
-    2026-11-18<br>
+    2026-12-15<br>
     <span class="sign">지원자 김하늘</span>
   </p>
-
+  
 
 </body>
 </html>

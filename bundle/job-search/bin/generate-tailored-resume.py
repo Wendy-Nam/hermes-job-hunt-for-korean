@@ -901,7 +901,23 @@ def apply_output_options(ctx: dict, hide: str, lang: str = "ko") -> dict:
                ("LinkedIn", ctx["linkedin"]), ("블로그", ctx["blog"]),
                ("희망 연봉", ctx["salary"]), ("입사 가능일", ctx["available"]),
                ("희망 근무지", ctx["work_location"])]
-    ctx["profile"] = [{"label": k, "value": v} for k, v in profile if v]
+    rows = [{"label": k, "value": v, "wide": False} for k, v in profile if v]
+    # 국문 표준형은 왼쪽 값 칸이 좁다: 짧은 값은 왼쪽, 긴 값(이메일·링크)은 오른쪽에 오도록 짝짓고
+    # 짝이 없는 값은 한 줄 전체(wide)로 편다.
+    short = [r for r in rows if len(r["value"]) <= 18]
+    long_ = [r for r in rows if len(r["value"]) > 18]
+    paired = []
+    while short and long_:
+        paired += [short.pop(0), long_.pop(0)]
+    if len(short) % 2:
+        short[-1]["wide"] = True
+    for r in long_:
+        r["wide"] = True
+    ctx["profile"] = paired + short + long_
+    ctx["body_class"] = "" if ctx["photo"] else "no-photo"
+    # 지원형태: 경력 항목이 있으면 경력, 없으면 신입
+    ctx["apply_career"] = bool(ctx["experiences"])
+    ctx["apply_new"] = not ctx["apply_career"]
     # 연락처 한 줄(영문·기본): 글로벌 표준은 생년월일·희망 연봉을 싣지 않는다
     contact = [ctx["address"], ctx["email"], ctx["phone"], ctx["github_or_portfolio"],
                ctx["linkedin"], ctx["blog"]]
@@ -1045,7 +1061,7 @@ def run_selftest() -> None:
     # 템플릿 파일의 예시 문구만 있는 경우 빈 문단을 생성하지 않는다.
     assert "Future Contribution" in cov_html and "section-body" in cov_html and "포부 블록 미주입" not in cov_html
     # 템플릿 CSS 클래스와 생성기 마크업 불일치 완화: 생성기는 템플릿 마크업을 그대로 렌더
-    assert "exp-card" in (tmpl_dir / "resume_kr_standard.html").read_text(encoding="utf-8"), "KR 템플릿 마크업 미수용"
+    assert "std-head" in (tmpl_dir / "resume_kr_standard.html").read_text(encoding="utf-8"), "KR 템플릿 마크업 미수용"
     assert "job-item" not in res_html, "불일치 클래스(job-item)가 KR 출력에 잔존"
     res_en, cov_en = build_tailored_html("TestCo", "Sales Ops Lead", "", sources, lang="en")
     assert "entry-header" in (tmpl_dir / "resume_en_classic.html").read_text(encoding="utf-8"), "EN 템플릿 마크업 미수용"
@@ -1069,7 +1085,7 @@ def run_selftest() -> None:
 
     # 5-1) 플레이스홀더뿐인 선택 섹션은 출력에서 숨김
     assert not any(parse_resume_sections(sources["master_resume"]).values()), "플레이스홀더 선택 섹션이 파싱됨"
-    assert '<table class="list-table">' not in res_html, "빈 선택 섹션(학력 등)이 렌더링됨"
+    assert "학력사항" not in res_html and "자격사항" not in res_html, "빈 선택 섹션(학력 등)이 렌더링됨"
     assert "생년월일" not in res_html, "빈 선택 항목(생년월일)이 렌더링됨"
 
     # 5-2) 최대 표준 서식: 선택 항목·섹션 채움 → 출력, 숨길 항목 → 제외, 총 경력 합산(중복 기간 1회)
@@ -1104,6 +1120,10 @@ def run_selftest() -> None:
     assert "1990.01.01" not in en_doc and "군필" not in en_doc, "영문에 국내 전용 항목 노출"
     assert "linkedin.com/in/hong" in en_doc and "정규직" in ko_doc, "연락처·고용 형태 누락"
     assert "<th scope=\"row\">데이터 분석</th>" in ko_doc and "<dt>Data Analysis</dt>" in en_doc, "스킬 라벨(국/영) 미반영"
+    # 국문 표준형: 짧은 값은 왼쪽, 긴 값은 오른쪽, 짝 없는 값은 한 줄 전체
+    prof = build_context("T", "P", "CRM", fsrc)["profile"]
+    assert [r["label"] for r in prof[:2]] == ["성명", "LinkedIn"] and prof[-1]["wide"], f"인적사항 짝 배치 실패: {prof}"
+    assert "ck\">✓</span><span class=\"ck-label\">경력" in ko_doc, "지원형태(경력) 미표시"
     assert "<dt>협업</dt>" in en_doc and "Tableau" in ko_doc and "Jira" in en_doc, "스킬 값·라벨 폴백 누락"
     assert "보유 기술을 master_resume.md에" in r3, "빈 스킬 안내 문구 미주입"
 

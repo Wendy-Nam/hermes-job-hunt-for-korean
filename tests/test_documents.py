@@ -314,7 +314,8 @@ class DocumentTest(unittest.TestCase):
         projects = '### 1. Workflow\n- **개요**: 업무 자동화\n- **임팩트**: 현장 사용\n'
         sources = {'master_resume': master, 'fit_evidence': '', 'role_contexts': '', 'portfolios': projects}
         resume, _ = self.renderer.build_tailored_html('Example', 'Education', '', sources)
-        names = ['경력 사항', '>학력<', '>자격증<', '주요 프로젝트', '>대외활동<', '보유 기술</h2>']
+        # 국문 표준 입사지원서 순서: 학력 → 경력 → 자격 → 프로젝트 → 기타 → 보유 기술
+        names = ['>학력사항<', '>경력사항<', '>자격사항 및 어학능력<', '주요 프로젝트', '>대외활동<', '보유 기술</h2>']
         positions = [resume.index(name) for name in names]
         self.assertEqual(positions, sorted(positions))
 

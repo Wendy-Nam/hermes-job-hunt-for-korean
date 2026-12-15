@@ -5,31 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{applicant_name}} 이력서 · {{target_company}} {{target_position}}</title>
   <style>
+    /* 국문 표준 이력서형
+       - 본문 폭 174mm(A4, 좌우 여백 18mm)
+       - 세로선 격자(왼쪽 기준) 28mm | 55mm | 84mm. 머리글·인적사항·모든 표가 이 선을 공유한다
+         4열 표 28 | 27 | 29 | 나머지, 3열 표 28 | 56 | 나머지, 2열 표 28 | 나머지
+         인적사항 사진 28 | 항목 19 | 값 | 항목 19(84mm에서 시작) | 값
+       - 글자 크기(pt): 제목 24 / 섹션 13 / 한 줄 소개 11 / 본문·강조 9(강조는 굵기로만) / 보조 8 */
     :root {
-      --ink: #1a1d21;
-      --ink-2: #3f4650;
-      --muted: #6b7280;
-      --rule: #dfe2e6;
-      --fill: #f5f6f8;
-      --col-date: 22%;
-      --col-subject: 30%;
-      --col-detail: 48%;
-      --cell-y: 1.2mm;
-      --cell-x: 3mm;
+      --ink: #222; --sub: #555; --muted: #6b6b6b; --line: #bfbfbf; --fill: #f2f2f2;
+      --navy: #3f4555; --close: 1.6pt solid var(--navy);
+      --fs-title: 24pt; --fs-h2: 13pt; --fs-lead-line: 11pt; --fs-body: 9pt; --fs-meta: 8pt;
+      --c1: 28mm; --c2: 27mm; --c3: 29mm; --c23: 56mm; --lab: 19mm; --g3: 84mm;
     }
     * { box-sizing: border-box; }
     strong.metric { font-weight: 600; }
     @page { size: A4; margin: 16mm 18mm; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body {
-      margin: 0;
-      color: var(--ink);
+      margin: 0; color: var(--ink);
       font-family: "Pretendard", "Pretendard Variable", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      font-size: 9.5pt;
-      line-height: 1.55;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-      font-variant-numeric: tabular-nums;
+      font-size: var(--fs-body); line-height: 1.45; letter-spacing: -0.02em;
+      word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
     }
     @media screen {
       html { background: #eceef1; }
@@ -37,341 +33,308 @@
     }
     @media screen and (max-width: 640px) {
       body { margin: 0; padding: 20px 16px; }
+      :root { --c1: 22%; --c2: 22%; --c3: 20%; --c23: 42%; --g3: 50%; }
     }
+    a { color: inherit; text-decoration: none; }
 
-    /* 머리글 */
-    .doc-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 2mm 8mm; padding-bottom: 0; }
-    .doc-header > * { min-width: 0; max-width: 100%; }
-    .doc-type { margin: 0 0 1mm; color: var(--muted); font-size: 8.5pt; font-weight: 600; letter-spacing: .2em; }
-    h1 { margin: 0; font-size: 21pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-    h1 .name-en { margin-left: 2.5mm; color: var(--muted); font-size: 10pt; font-weight: 500; letter-spacing: 0; }
-    .headline { margin: 1.2mm 0 0; color: var(--ink-2); font-size: 9.8pt; }
-    .target { margin: 0; color: var(--ink-2); font-size: 8.8pt; text-align: right; line-height: 1.5; }
-    .target b { font-weight: 600; color: var(--ink); }
+    /* 머리글: 제목 | 지원형태·지원분야 (84mm 선에서 나뉨) */
+    .std-head { display: grid; grid-template-columns: var(--g3) 1fr; border-top: var(--close); border-bottom: var(--close); }
+    .std-title { margin: 0; padding-left: 2mm; display: flex; align-items: center; color: var(--navy); font-size: var(--fs-title); font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
+    table.apply { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.apply th, table.apply td { padding: 2.2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: var(--fs-body); text-align: left; }
+    table.apply tr:last-child > * { border-bottom: 0; }
+    table.apply th { width: var(--lab); padding: 2.2mm 1mm; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: none; color: var(--ink); font-weight: 700; text-align: center; }
+    .ck { display: inline-block; width: 3.4mm; height: 3.4mm; margin-right: 1.2mm; border: 1px solid var(--navy); vertical-align: -0.6mm; text-align: center; font-size: 7.5pt; line-height: 3.2mm; font-weight: 700; }
+    .ck-label + .ck { margin-left: 4mm; }
+    .target { margin: 1.2mm 0 0; color: var(--muted); font-size: var(--fs-meta); text-align: right; }
 
-    /* 인적사항: 채워진 항목만 2쌍씩 흐르는 격자 */
-    .profile-wrap { display: flex; gap: 4mm; margin-top: 4mm; }
-    .photo { flex-shrink: 0; width: 26mm; height: 34.5mm; object-fit: cover; border: 1px solid var(--rule); }
-    dl.profile { flex: 1; display: grid; grid-template-columns: 22mm minmax(0, 1fr) 22mm minmax(0, 1fr); margin: 0; border-top: 1px solid var(--ink); align-content: start; }
-    dl.profile dt, dl.profile dd { margin: 0; padding: var(--cell-y) var(--cell-x); border-bottom: 1px solid var(--rule); font-size: 9pt; }
-    dl.profile dt { background: var(--fill); color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+    /* 인적사항: 사진 + 2쌍씩 흐르는 격자. 짧은 값은 왼쪽, 긴 값은 오른쪽(생성기가 정렬) */
+    .profile-box { display: flex; margin-top: 5mm; border: 1px solid var(--line); overflow: hidden; }
+    .photo-cell { flex-shrink: 0; width: var(--c1); border-right: 1px solid var(--line); display: flex; }
+    .photo { width: 100%; height: 100%; min-height: 31mm; object-fit: cover; object-position: center 20%; }
+    dl.profile { flex: 1; display: grid; grid-template-columns: var(--lab) calc(var(--g3) - var(--c1) - var(--lab)) var(--lab) minmax(0, 1fr); grid-auto-rows: minmax(10mm, auto); margin: 0 0 -1px -1px; }
+    body.no-photo dl.profile { grid-template-columns: var(--lab) calc(var(--g3) - var(--lab)) var(--lab) minmax(0, 1fr); }
+    dl.profile dt, dl.profile dd { margin: 0; padding: 1.5mm 3mm; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; font-size: var(--fs-body); min-width: 0; }
+    dl.profile dt { justify-content: center; padding: 1.5mm 1mm; background: var(--fill); font-weight: 700; white-space: nowrap; }
+    dl.profile dd.wide { grid-column: span 3; }
 
-    /* 표: 보유 기술 (행 제목형) */
-    table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-    table th, table td { padding: var(--cell-y) var(--cell-x); border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; font-size: 9pt; }
-    table th { background: var(--fill); color: var(--ink-2); font-weight: 600; }
-    thead { display: table-header-group; }
-    thead tr { break-after: avoid; }
-    thead th { border-top: 1px solid var(--ink); }
-    tr { break-inside: avoid; }
-    table.grid-table th { width: var(--col-date); }
-    table.grid-table tr:first-child > * { border-top: 1px solid var(--ink); }
-
-    /* 표: 학력·자격·교육 등 (열 제목형) */
-    table.list-table th, table.list-table td { padding: var(--cell-y) var(--cell-x); }
-    table.list-table thead th { border-bottom-color: var(--ink-2); font-size: 8.6pt; }
-    table.list-table .col-date { width: var(--col-date); }
-    /* 날짜, 항목, 설명의 열 경계를 모든 3열 표에서 공유. */
-    table.three-column col:nth-child(1) { width: var(--col-date); }
-    table.three-column col:nth-child(2) { width: var(--col-subject); }
-    table.three-column col:nth-child(3) { width: var(--col-detail); }
-    table.list-table .col-sm { width: 28%; }
-    table.list-table td.muted { color: var(--ink-2); }
+    .headline { margin: 4.5mm 0 0; padding: 2.4mm 4mm; border: 1px solid var(--line); text-align: center; font-size: var(--fs-lead-line); font-weight: 700; line-height: 1.35; text-wrap: balance; }
 
     /* 섹션 */
-    section { margin-top: 5mm; }
-    h2.sec-header { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 1px solid var(--ink); font-size: 11pt; font-weight: 700; letter-spacing: -.01em; }
-    h2.sec-header .sec-note { color: var(--ink-2); font-size: 9pt; font-weight: 500; }
-    section.compact { margin-top: 4mm; }
-    h2.sec-header { break-after: avoid; }
-    /* 표의 상단선은 제목이 아니라 표에 붙여 페이지·섹션마다 동일하게 표시. */
-    section.table-section > h2.sec-header { margin-bottom: 2mm; padding-bottom: 0; border-bottom: 0; }
+    section { margin-top: 4.6mm; }
+    section.keep { break-inside: avoid; }
+    h2.sec { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 2.4mm; font-size: var(--fs-h2); font-weight: 700; line-height: 1.2; break-after: avoid; }
+    .sec-note { color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
+    .box { padding: 2.6mm 5mm; border: 1px solid var(--line); }
+    .box ul { padding-left: 5mm; }
+    .box li { line-height: 1.55; }
 
-    /* 경력·프로젝트 항목 */
-    .exp-card { margin-bottom: 4mm; break-inside: avoid; }
-    .exp-card:last-child { margin-bottom: 0; }
-    .exp-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1mm 6mm; }
-    .exp-title h3 { min-width: 0; max-width: 100%; margin: 0; font-size: 10.2pt; font-weight: 700; }
-    .exp-title .company-desc { margin-left: 2mm; color: var(--muted); font-size: 8.6pt; font-weight: 400; }
-    .exp-period { flex-shrink: 0; color: var(--ink-2); font-size: 9pt; white-space: nowrap; }
-    .exp-period .duration { margin-left: 1.5mm; color: var(--muted); }
-    .exp-dept { margin: .5mm 0 1.5mm; color: var(--ink-2); font-size: 9pt; }
-    .exp-tools { margin: 1.2mm 0 0; color: var(--muted); font-size: 8.6pt; }
-    .exp-tools + .exp-tools { margin-top: .3mm; }
+    /* 표: 공통 격자·글자 */
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 1.8mm 2.6mm; border: 1px solid var(--line); text-align: left; vertical-align: top; font-size: var(--fs-body); line-height: 1.4; }
+    thead { display: table-header-group; }
+    thead th { padding: 2mm; background: var(--navy); color: #fff; font-weight: 600; text-align: center; border-color: var(--navy); border-top: var(--close); }
+    tbody tr:last-child > * { border-bottom: var(--close); }
+    tr { break-inside: avoid; }
+    col.c1 { width: var(--c1); } col.c2 { width: var(--c2); } col.c3 { width: var(--c3); }
+    table.cols3 col.c2 { width: var(--c23); }
+    td.c { text-align: center; }
+    td.date { padding-left: 1mm; padding-right: 1mm; color: var(--muted); font-size: var(--fs-meta); text-align: center; }
+    .name { display: block; font-weight: 700; }
+    .small, .dur { display: block; margin-top: .4mm; color: var(--muted); font-size: var(--fs-meta); }
+    td.meta, p.exp-dept { color: var(--sub); font-size: var(--fs-meta); }
+    p.exp-dept { margin: 0; }
+    .lead { display: block; margin-bottom: .6mm; font-weight: 700; }
+    .note { display: block; margin-top: .8mm; color: var(--muted); font-size: var(--fs-meta); }
     ul { margin: 0; padding-left: 4.2mm; }
-    li { margin-bottom: .5mm; padding-left: .5mm; }
-    li::marker { color: var(--muted); }
-    .label { font-weight: 600; }
+    li { margin: 0; }
+    td.c, .name { text-wrap: balance; }
+    td, li { text-wrap: pretty; }
+
+    table.skills th { width: var(--c1); padding: 1.4mm 2mm; background: var(--navy); color: #fff; font-weight: 600; text-align: center; border-color: var(--navy); }
+    table.skills tr:first-child > * { border-top: var(--close); }
 
     /* 확인 문구 */
-    .attest { margin-top: 9mm; text-align: center; color: var(--ink-2); font-size: 9pt; line-height: 1.9; break-inside: avoid; }
+    .attest { margin-top: 9mm; text-align: center; color: var(--sub); font-size: var(--fs-body); line-height: 1.9; break-inside: avoid; }
     .attest .sign { color: var(--ink); font-weight: 600; letter-spacing: .05em; }
   </style>
 </head>
-<body>
+<body class="{{body_class}}">
 
-  <header class="doc-header">
-    <div>
-      <p class="doc-type">이력서</p>
-      <h1>{{applicant_name}}{{#applicant_name_en}}<span class="name-en">{{applicant_name_en}}</span>{{/applicant_name_en}}</h1>
-      {{#headline}}<p class="headline">{{headline}}</p>{{/headline}}
-    </div>
-    <p class="target">지원 회사 <b>{{target_company}}</b><br>지원 직무 <b>{{target_position}}</b></p>
+  <header class="std-head">
+    <h1 class="std-title">이력서</h1>
+    <table class="apply"><tbody>
+      <tr><th>지원형태</th><td><span class="ck">{{#apply_new}}✓{{/apply_new}}</span><span class="ck-label">신입</span><span class="ck">{{#apply_career}}✓{{/apply_career}}</span><span class="ck-label">경력</span></td></tr>
+      <tr><th>지원분야</th><td>{{target_position}}</td></tr>
+    </tbody></table>
   </header>
+  <p class="target">지원 회사 · {{target_company}}</p>
 
-  <div class="profile-wrap">
-    {{#photo}}<img class="photo" src="{{photo}}" alt="증명사진">{{/photo}}
+  <div class="profile-box">
+    {{#photo}}<div class="photo-cell"><img class="photo" src="{{photo}}" alt="증명사진"></div>{{/photo}}
     <dl class="profile">
-      {{#profile}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/profile}}
+      {{#profile}}<dt>{{label}}</dt><dd{{#wide}} class="wide"{{/wide}}>{{value}}</dd>{{/profile}}
     </dl>
   </div>
 
+  {{#headline}}<p class="headline">{{headline}}</p>{{/headline}}
+
   {{#has_summary_points}}
-  <section>
-    <h2 class="sec-header">핵심 역량</h2>
-    <ul>
-      {{#summary_points}}
-      <li>{{text}}</li>
-      {{/summary_points}}
-    </ul>
+  <section class="keep">
+    <h2 class="sec">핵심 역량</h2>
+    <div class="box">
+      <ul>
+        {{#summary_points}}<li>{{text}}</li>{{/summary_points}}
+      </ul>
+    </div>
   </section>
   {{/has_summary_points}}
 
-  {{#has_experiences}}
-  <section>
-    <h2 class="sec-header">경력 사항{{#total_career}}<span class="sec-note">총 {{total_career}}</span>{{/total_career}}</h2>
-    {{#experiences}}
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>{{company}}{{#company_desc}}<span class="company-desc">{{company_desc}}</span>{{/company_desc}}</h3>
-        <span class="exp-period">{{period}}{{#duration}}<span class="duration">({{duration}})</span>{{/duration}}</span>
-      </div>
-      <p class="exp-dept">{{role}}{{#department}} · {{department}}{{/department}}{{#employment_type}} · {{employment_type}}{{/employment_type}}</p>
-      <ul>
-        {{#accomplishments}}
-        <li>{{description}}</li>
-        {{/accomplishments}}
-      </ul>
-      {{#tools}}<p class="exp-tools">사용 기술 · {{tools}}</p>{{/tools}}
-      {{#leave_reason}}<p class="exp-tools">퇴사 사유 · {{leave_reason}}</p>{{/leave_reason}}
-    </div>
-    {{/experiences}}
-  </section>
-  {{/has_experiences}}
-
   {{#has_education}}
-  <section class="compact table-section">
-    <h2 class="sec-header">학력</h2>
-    <table class="list-table">
-      <thead><tr><th class="col-date">기간</th><th>학교</th><th>전공 · 학위</th><th class="col-sm">구분</th></tr></thead>
+  <section class="keep">
+    <h2 class="sec">학력사항</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead><tr><th>재학기간</th><th>학교명</th><th>전공 · 학위</th><th>비고</th></tr></thead>
       <tbody>
       {{#education}}
-      <tr><td class="muted">{{period}}</td><td>{{school}}</td><td>{{major}}</td><td class="muted">{{status}}</td></tr>
+      <tr><td class="date">{{period}}</td><td class="c"><span class="name">{{school}}</span></td><td class="c">{{major}}</td><td>{{status}}</td></tr>
       {{/education}}
       </tbody>
     </table>
   </section>
   {{/has_education}}
 
-  {{#has_certifications}}
-  <section class="compact table-section">
-    <h2 class="sec-header">자격증</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
-      <thead><tr><th>취득일</th><th>자격명</th><th>발급기관</th></tr></thead>
+  {{#has_experiences}}
+  <section>
+    <h2 class="sec">경력사항{{#total_career}}<span class="sec-note">총 {{total_career}}</span>{{/total_career}}</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead><tr><th>근무기간</th><th>회사명</th><th>직급 · 부서</th><th>담당업무</th></tr></thead>
       <tbody>
-      {{#certifications}}
-      <tr><td class="muted">{{date}}</td><td>{{name}}</td><td class="muted">{{issuer}}</td></tr>
-      {{/certifications}}
+      {{#experiences}}
+      <tr>
+        <td class="date">{{period}}{{#duration}}<span class="dur">({{duration}})</span>{{/duration}}</td>
+        <td class="c"><span class="name">{{company}}</span>{{#company_desc}}<span class="small">{{company_desc}}</span>{{/company_desc}}</td>
+        <td class="c"><p class="exp-dept">{{role}}{{#department}} · {{department}}{{/department}}{{#employment_type}} · {{employment_type}}{{/employment_type}}</p></td>
+        <td>
+          <ul>
+            {{#accomplishments}}<li>{{description}}</li>{{/accomplishments}}
+          </ul>
+          {{#tools}}<span class="note">사용 기술 · {{tools}}</span>{{/tools}}
+          {{#leave_reason}}<span class="note">퇴사 사유 · {{leave_reason}}</span>{{/leave_reason}}
+        </td>
+      </tr>
+      {{/experiences}}
       </tbody>
     </table>
   </section>
-  {{/has_certifications}}
+  {{/has_experiences}}
 
-  {{#has_languages}}
-  <section class="compact table-section">
-    <h2 class="sec-header">어학</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
-      <thead><tr><th>취득일</th><th>시험 · 언어</th><th>점수 · 등급</th></tr></thead>
+  {{#has_quals}}
+  <section class="keep">
+    <h2 class="sec">자격사항 및 어학능력</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
+      <thead><tr><th>취득일</th><th>자격증 · 어학</th><th>점수 · 등급</th><th>발행기관</th></tr></thead>
       <tbody>
-      {{#languages}}
-      <tr><td class="muted">{{date}}</td><td>{{test}}</td><td>{{score}}</td></tr>
-      {{/languages}}
+      {{#certifications}}<tr><td class="date">{{date}}</td><td class="c"><span class="name">{{name}}</span></td><td class="c">-</td><td>{{issuer}}</td></tr>{{/certifications}}
+      {{#languages}}<tr><td class="date">{{date}}</td><td class="c"><span class="name">{{test}}</span></td><td class="c">{{score}}</td><td>-</td></tr>{{/languages}}
       </tbody>
     </table>
   </section>
-  {{/has_languages}}
+  {{/has_quals}}
 
   {{#has_projects}}
   <section>
-    <h2 class="sec-header">주요 프로젝트</h2>
-    {{#projects}}
-    <div class="exp-card">
-      <div class="exp-title">
-        <h3>{{project_name}}</h3>
-        {{#period}}<span class="exp-period">{{period}}</span>{{/period}}
-      </div>
-      <p class="exp-dept">{{#role}}{{role}}{{#tech_stack}} · {{/tech_stack}}{{/role}}{{tech_stack}}</p>
-      <ul>
-        <li>{{description}}</li>
-        {{#situation}}<li>{{situation}}</li>{{/situation}}
-        {{#problem}}<li>{{problem}}</li>{{/problem}}
-        {{#approach}}<li>{{approach}}</li>{{/approach}}
-        <li>{{impact}}</li>
-      </ul>
-    </div>
-    {{/projects}}
+    <h2 class="sec">주요 프로젝트</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
+      <thead><tr><th>진행기간</th><th>프로젝트명 / 역할</th><th>내용</th></tr></thead>
+      <tbody>
+      {{#projects}}
+      <tr>
+        <td class="date">{{period}}</td>
+        <td class="c"><span class="name">{{project_name}}</span><p class="exp-dept">{{#role}}{{role}}{{/role}}</p></td>
+        <td>
+          <span class="lead">{{description}}</span>
+          <ul>
+            {{#situation}}<li>{{situation}}</li>{{/situation}}
+            {{#problem}}<li>{{problem}}</li>{{/problem}}
+            {{#approach}}<li>{{approach}}</li>{{/approach}}
+            <li>{{impact}}</li>
+          </ul>
+          {{#tech_stack}}<span class="note">{{tech_stack}}</span>{{/tech_stack}}
+        </td>
+      </tr>
+      {{/projects}}
+      </tbody>
+    </table>
   </section>
   {{/has_projects}}
 
   {{#additional_sections}}
-  <section class="table-section">
-    <h2 class="sec-header">{{title}}</h2>
-    <table class="list-table">
+  <section class="keep">
+    <h2 class="sec">{{title}}</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col></colgroup>
       <thead><tr>{{#columns}}<th>{{label}}</th>{{/columns}}</tr></thead>
       <tbody>{{#rows}}<tr>{{#cells}}<td>{{value}}</td>{{/cells}}</tr>{{/rows}}</tbody>
     </table>
   </section>
   {{/additional_sections}}
 
-
-
-
-
-
-
-
-
   {{#has_training}}
-  <section class="compact table-section">
-    <h2 class="sec-header">교육 이수</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  <section class="keep">
+    <h2 class="sec">교육 이수</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>기간</th><th>과정명</th><th>기관</th></tr></thead>
       <tbody>
-      {{#training}}
-      <tr><td class="muted">{{period}}</td><td>{{course}}</td><td class="muted">{{institution}}</td></tr>
-      {{/training}}
+      {{#training}}<tr><td class="date">{{period}}</td><td class="c"><span class="name">{{course}}</span></td><td>{{institution}}</td></tr>{{/training}}
       </tbody>
     </table>
   </section>
   {{/has_training}}
 
   {{#has_awards}}
-  <section class="compact table-section">
-    <h2 class="sec-header">수상</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  <section class="keep">
+    <h2 class="sec">수상</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>수상일</th><th>수상명</th><th>수여기관</th></tr></thead>
       <tbody>
-      {{#awards}}
-      <tr><td class="muted">{{date}}</td><td>{{name}}</td><td class="muted">{{issuer}}</td></tr>
-      {{/awards}}
+      {{#awards}}<tr><td class="date">{{date}}</td><td class="c"><span class="name">{{name}}</span></td><td>{{issuer}}</td></tr>{{/awards}}
       </tbody>
     </table>
   </section>
   {{/has_awards}}
 
   {{#has_activities}}
-  <section class="compact table-section">
-    <h2 class="sec-header">대외활동</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  <section class="keep">
+    <h2 class="sec">대외활동</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>기간</th><th>활동명</th><th>역할 · 내용</th></tr></thead>
       <tbody>
-      {{#activities}}
-      <tr><td class="muted">{{period}}</td><td>{{name}}</td><td class="muted">{{detail}}</td></tr>
-      {{/activities}}
+      {{#activities}}<tr><td class="date">{{period}}</td><td class="c"><span class="name">{{name}}</span></td><td>{{detail}}</td></tr>{{/activities}}
       </tbody>
     </table>
   </section>
   {{/has_activities}}
 
   {{#has_overseas}}
-  <section class="compact table-section">
-    <h2 class="sec-header">해외 경험</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  <section class="keep">
+    <h2 class="sec">해외 경험</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>기간</th><th>국가 · 도시</th><th>목적 · 내용</th></tr></thead>
       <tbody>
-      {{#overseas}}
-      <tr><td class="muted">{{period}}</td><td>{{country}}</td><td class="muted">{{purpose}}</td></tr>
-      {{/overseas}}
+      {{#overseas}}<tr><td class="date">{{period}}</td><td class="c"><span class="name">{{country}}</span></td><td>{{purpose}}</td></tr>{{/overseas}}
       </tbody>
     </table>
   </section>
   {{/has_overseas}}
 
   {{#has_publications}}
-  <section class="compact table-section">
-    <h2 class="sec-header">논문 · 특허 · 출판</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  <section class="keep">
+    <h2 class="sec">논문 · 특허 · 출판</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>발표일</th><th>제목</th><th>게재처 · 번호</th></tr></thead>
       <tbody>
-      {{#publications}}
-      <tr><td class="muted">{{date}}</td><td>{{title}}</td><td class="muted">{{venue}}</td></tr>
-      {{/publications}}
+      {{#publications}}<tr><td class="date">{{date}}</td><td class="c"><span class="name">{{title}}</span></td><td>{{venue}}</td></tr>{{/publications}}
       </tbody>
     </table>
   </section>
   {{/has_publications}}
 
   {{#has_talks}}
-  <section class="compact table-section">
-    <h2 class="sec-header">발표 · 강연</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
+  <section class="keep">
+    <h2 class="sec">발표 · 강연</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
       <thead><tr><th>일자</th><th>주제</th><th>행사 · 기관</th></tr></thead>
       <tbody>
-      {{#talks}}
-      <tr><td class="muted">{{date}}</td><td>{{title}}</td><td class="muted">{{event}}</td></tr>
-      {{/talks}}
+      {{#talks}}<tr><td class="date">{{date}}</td><td class="c"><span class="name">{{title}}</span></td><td>{{event}}</td></tr>{{/talks}}
       </tbody>
     </table>
   </section>
   {{/has_talks}}
 
   {{#has_military}}
-  <section class="compact table-section">
-    <h2 class="sec-header">병역</h2>
-    <table class="list-table three-column">
-      <colgroup><col><col><col></colgroup>
-      <thead><tr><th>복무 기간</th><th>군별 · 계급</th><th>구분</th></tr></thead>
+  <section class="keep">
+    <h2 class="sec">병역사항</h2>
+    <table class="std-table cols3">
+      <colgroup><col class="c1"><col class="c2"><col></colgroup>
+      <thead><tr><th>복무기간</th><th>구분</th><th>군별 · 계급</th></tr></thead>
       <tbody>
-      {{#military}}
-      <tr><td class="muted">{{period}}</td><td>{{detail}}</td><td>{{status}}</td></tr>
-      {{/military}}
+      {{#military}}<tr><td class="date">{{period}}</td><td class="c"><span class="name">{{status}}</span></td><td>{{detail}}</td></tr>{{/military}}
       </tbody>
     </table>
   </section>
   {{/has_military}}
 
   {{#has_preferences}}
-  <section class="compact table-section">
-    <h2 class="sec-header">취업 우대</h2>
-    <table class="list-table">
-      <thead><tr><th class="col-date">구분</th><th>내용</th></tr></thead>
+  <section class="keep">
+    <h2 class="sec">취업 우대</h2>
+    <table class="std-table">
+      <colgroup><col class="c1"><col></colgroup>
+      <thead><tr><th>구분</th><th>내용</th></tr></thead>
       <tbody>
-      {{#preferences}}
-      <tr><td>{{category}}</td><td class="muted">{{detail}}</td></tr>
-      {{/preferences}}
+      {{#preferences}}<tr><td class="c"><span class="name">{{category}}</span></td><td>{{detail}}</td></tr>{{/preferences}}
       </tbody>
     </table>
   </section>
   {{/has_preferences}}
 
   {{#has_skills}}
-  <section class="table-section">
-    <h2 class="sec-header">보유 기술</h2>
-    <table class="grid-table">
-      {{#skills}}
-      <tr>
-        <th scope="row">{{label}}</th>
-        <td>{{value}}</td>
-      </tr>
-      {{/skills}}
+  <section class="keep">
+    <h2 class="sec">보유 기술</h2>
+    <table class="skills">
+      <tbody>
+      {{#skills}}<tr><th scope="row">{{label}}</th><td>{{value}}</td></tr>{{/skills}}
+      </tbody>
     </table>
   </section>
   {{/has_skills}}

@@ -1,4 +1,4 @@
-# Hermes Job Hunt for Korean · v2.3.10
+# Hermes Job Hunt for Korean · v2.4.0
 
 Hermes에서 한국 채용 공고를 수집하고, 경력 근거로 적합도를 판단하며, 지원 현황·문서·면접을 관리합니다. 선택적으로 Aside 브라우저에서 저장 이력서 선택과 지원 폼·최종 제출을 실행합니다.
 
