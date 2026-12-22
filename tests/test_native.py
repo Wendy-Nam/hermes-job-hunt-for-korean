@@ -103,7 +103,7 @@ class NativeTest(unittest.TestCase):
         self.assertTrue(first.strip())
         self.assertEqual(first, self.cli("monitor").stdout)
 
-    def test_track_ranking_is_stronger_than_company_tier(self):
+    def test_title_bonus_does_not_dominate_reviewed_fit(self):
         self.live()
         postings = self.notes / "postings"
         scores = []
@@ -113,8 +113,33 @@ class NativeTest(unittest.TestCase):
             self.cli("rank", "--file", str(note))
             import yaml
             scores.append(float(yaml.safe_load(note.read_text().split("---")[1])["우선도"]))
-        self.assertEqual(scores, sorted(scores, reverse=True))
-        self.assertEqual(len(set(scores)), 4)
+        self.assertEqual(scores, [4.4, 6.9, 6.4, 5.9])
+
+    def test_rank_protects_history_and_unverified_roles(self):
+        self.live()
+        note = self.notes / "postings" / "test.md"
+        base = '---\n회사: Example\n포지션: AI 교육\n티어: S\n우선도: "90"\n'
+        for detail in ('세부: 면접포기', '세부: 지원', '상태: done', '지원일: 2026-01-01', '거절사유: 처우'):
+            original = base + detail + '\n---\n'
+            note.write_text(original)
+            self.cli('rank', '--file', str(note))
+            self.assertEqual(note.read_text(), original)
+        for value in ('미판정', '❌ 불일치'):
+            note.write_text(base + '적합도: ' + value + '\n---\n')
+            self.cli('rank', '--file', str(note))
+            self.assertIn('우선도: "0.0"', note.read_text())
+
+    def test_invalid_bonus_stops_before_writing(self):
+        self.live()
+        note = self.notes / 'postings' / 'demo.md'
+        original = '---\n회사: Example\n포지션: AI 교육\n적합도: ✅\n---\n'
+        note.write_text(original)
+        for weight in ('95', '120', '-1', '.nan', 'true', '"1"'):
+            (self.app / 'config/search-profile.yaml').write_text('track_bonus: [[AI, ' + weight + ']]\n')
+            result = self.cli('rank', ok=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('track_bonus', result.stderr)
+            self.assertEqual(note.read_text(), original)
 
     def test_junior_education_and_automation_pass_but_sales_and_senior_do_not(self):
         self.live()

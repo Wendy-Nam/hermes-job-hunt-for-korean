@@ -21,9 +21,9 @@ filters:
     sales_title: ['^(?!.*(?:sales\s*(?:operations?|ops)|세일즈\s*(?:오퍼레이션|옵스)|영업\s*(?:운영|기획))).*(?:영업|세일즈|\bsales\b)']
     sales: ['솔루션\s*영업', '기술\s*영업', '필드\s*세일즈', '해외\s*영업', '\bSDR\b', '\bBDR\b', '\baccount\s*executive\b']
 track_bonus:
-  - ['(?<![A-Za-z])AI(?![A-Za-z]).*(?:교육|강사|트레이너|trainer|instructor|educat|training)|(?:교육|강사|instructor|trainer).*(?:(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형)|인공지능.*교육|생성형.*교육', 90]
-  - ['자동화|automation|\bRPA\b|\bAX\b|(?<![A-Za-z])AI(?![A-Za-z]).*(?:도입|활용|운영|프로젝트|\bPM\b)', 80]
-  - ['\bRevOps\b|revenue\s*operations|sales\s*operations|세일즈\s*오퍼레이션|\bGTM\b', 70]
+  - ['(?<![A-Za-z])AI(?![A-Za-z]).*(?:교육|강사|트레이너|trainer|instructor|educat|training)|(?:교육|강사|instructor|trainer).*(?:(?<![A-Za-z])AI(?![A-Za-z])|인공지능|생성형)|인공지능.*교육|생성형.*교육', 1.5]
+  - ['자동화|automation|\bRPA\b|\bAX\b|(?<![A-Za-z])AI(?![A-Za-z]).*(?:도입|활용|운영|프로젝트|\bPM\b)', 1.0]
+  - ['\bRevOps\b|revenue\s*operations|sales\s*operations|세일즈\s*오퍼레이션|\bGTM\b', 0.5]
 company_aliases:
   당근: [당근마켓, Daangn, Karrot]
   쿠팡: [Coupang, 쿠팡풀필먼트]

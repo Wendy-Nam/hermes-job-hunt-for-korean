@@ -7,7 +7,7 @@
 - `keyword_blocks`: 회차별 검색어
 - `boards`: 사용하는 보드
 - `filters`: 제목·연차·제외 직군 기준
-- `track_bonus`: 직무별 우선순위
+- `track_bonus`: 제목의 첫 매칭 가산점(0~1.5). 기존 90/80/70 설정은 1.5/1.0/0.5 등으로 줄이고 `rank`를 다시 실행한다. 경력 동기화를 쓰면 `career_master.md`의 `search_profile`에서 변경한 뒤 `career-sync --write`로 내보낸다. 우선도는 합격 확률이 아니다.
 - `company_aliases`: 검증된 회사 별칭
 
 개인 지원 조건과 판단 원칙은 구직 폴더의 Rules.md에 둡니다. 본문 필수 경력과 우대 경력을 구별하고 모르는 값을 추정하지 않습니다.
