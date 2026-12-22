@@ -80,7 +80,10 @@ def main():
                 FAIL.append(f"search-profile filters.{knob}: 정규식 오류 — 수집·판정이 중단된다: {e}")
         for row in (prof.get("track_bonus") or []):
             try:
-                _re.compile("(?i)(" + row[0] + ")"); float(row[1])
+                pattern, bonus = row
+                if type(bonus) not in (int, float) or not 0 <= bonus <= 1.5 or not pattern.strip():
+                    raise ValueError("track_bonus: 0~1.5 숫자와 비어 있지 않은 패턴 필요")
+                _re.compile(pattern, _re.I)
             except Exception as e:
                 bad_rx += 1
                 FAIL.append(f"search-profile track_bonus 행 {row!r}: 잘못됨 — 우선도 계산이 중단된다: {e}")

@@ -2,7 +2,7 @@
 """우선도 자동 파생(2026-07-10 v2): 우선도 = 티어점 + 트랙점 + 적합도점. 손채점 금지 — 이 스크립트가 유일 계산자.
 
   티어점: S=5 · A=4 · B=3 · C=2(기본) · D=0
-  적합도점: ✅=0.9 · 🔧=0.5 · 미판정=0.2 · ❌=0
+  적합도점: ✅=0.9 · 🔧=0.5 · 미판정·❌는 총점 0 (수동 검토 대상)
   트랙점: search-profile.yaml track_bonus 첫 매치(0~1.5)
   → 가중합, 스케일 0~7.4. 트랙점으로 인접 티어 역전 가능(의도된 설계 — 절대우선 원하면 track_bonus=0).
 
@@ -10,6 +10,8 @@
 job-collect가 런 끝에, job-stage-commit이 노트 생성 후에 호출한다(자가치유).
 """
 import glob
+import math
+import yaml
 import os
 import re
 import sys
@@ -36,7 +38,6 @@ def _track_bonus():
     같은 yaml에 대해 수집기는 중단(fail-closed)인데 여기만 폴백하면 도구별 정책이 어긋나고,
     잘못된 점수가 노트에 영구 기록된다."""
     try:
-        import yaml
         with open(PROFILE_PATH, encoding="utf-8") as fh:
             p = yaml.safe_load(fh) or {}
     except FileNotFoundError:
@@ -44,9 +45,15 @@ def _track_bonus():
     except Exception as e:
         raise SystemExit(f"❌ search-profile.yaml 파싱 실패 — 우선도 계산 중단(잘못된 점수를 노트에 "
                          f"박는 것보다 안전): {e}")
-    rows = p.get("track_bonus") or []
+    rows = p.get("track_bonus", [])
     try:
-        return [(re.compile("(?i)(" + pat + ")"), pts) for pat, pts in rows]
+        compiled = []
+        for pat, pts in rows:
+            if (not isinstance(pat, str) or not pat.strip() or type(pts) not in (int, float)
+                    or not 0 <= pts or pts > 1.5 or not math.isfinite(pts)):
+                raise ValueError("track_bonus는 0~1.5 숫자만 허용합니다. 기존 90/80/70은 1.5/1/0.5로 변경하세요.")
+            compiled.append((re.compile(pat, re.I), pts))
+        return compiled
     except (TypeError, ValueError, re.error) as e:
         raise SystemExit(f"❌ track_bonus 설정이 잘못됨 — 우선도 계산 중단: {e}")
 
@@ -63,14 +70,20 @@ def recalc(fp):
     if not frontmatter:
         return False
     t = frontmatter.group(2)
-    mt = re.search(r'^티어:\s*"?([SABCD])', t, re.M)
-    tier_pt = TIER_PT.get(mt.group(1) if mt else "C", 2.0)
-    mf = re.search(r'^적합도:\s*"?(.)', t, re.M)
-    fit_pt = FIT_PT.get(mf.group(1) if mf else "", 0.2)
-    mp = re.search(r'^포지션:\s*"?([^"\n]+)', t, re.M)
-    pos = mp.group(1) if mp else ""
+    meta = yaml.safe_load(t)
+    if not isinstance(meta, dict):
+        return False
+    # Historical scores are audit data. Do not re-rank closed or already applied roles.
+    if (meta.get("상태", "open") != "open" or meta.get("세부", "발견") not in ("발견", "준비")
+            or meta.get("지원일") or meta.get("종료확인일") or meta.get("거절사유")
+            or meta.get("선택결과") in ("면접 포기", "오퍼 거절")):
+        return False
+    tier_pt = TIER_PT.get(str(meta.get("티어")), 2.0)
+    fit = str(meta.get("적합도") or "").strip()[:1]
+    pos = str(meta.get("포지션") or "")
     tr_pt = next((pts for rx, pts in TRACK_BONUS if rx.search(pos)), 0.0)
-    score = f"{tier_pt + tr_pt + fit_pt:.1f}"
+    # No verified fit: title and company alone must not push this ahead of reviewed roles.
+    score = f"{tier_pt + tr_pt + FIT_PT[fit]:.1f}" if fit in ("✅", "🔧") else "0.0"
     if re.search(r"^우선도:", t, re.M):
         new = re.sub(r'^우선도:.*$', f'우선도: "{score}"', t, count=1, flags=re.M)
     else:  # 티어 줄 뒤에 삽입, 없으면 적합도 뒤

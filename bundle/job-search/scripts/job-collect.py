@@ -292,12 +292,13 @@ def main():
     # 저장 — jsc와 같은 락으로 직렬화하고, 디스크를 다시 읽어 우리 델타만 병합한다.
     # 통째쓰기였을 때: 수집 8분 사이 jsc가 커밋해 뺀 공고를 8분 전 스냅샷이 되살렸음(lost update).
     with note_lock():
-        ledger = load_ledger() | ledger                                  # 장부는 추가 전용 → 합집합
+        committed = load_ledger()
+        ledger = committed | ledger                                  # 장부는 추가 전용 → 합집합
         merged = load_rejected()
         merged.update({u: r for u, r in rejected.items() if u not in rej0})   # 우리가 새로 거부한 것만
         rejected = merged
         cur = load_staging()
-        have = {x.get("url") for x in cur}
+        have = committed | {x.get("url") for x in cur}
         cur += [s for s in staging[stg0_n:] if s.get("url") not in have]      # 우리가 새로 담은 것만
         staging = cur
         _wjson(LEDGER, {"urls": sorted(ledger)}, 0)
